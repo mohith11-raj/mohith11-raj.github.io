@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mohith Raj N — PLC & Controls Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080a0e;
+    --bg2: #0d1017;
+    --bg3: #111520;
+    --border: rgba(0,255,140,0.12);
+    --border-strong: rgba(0,255,140,0.3);
+    --green: #00ff8c;
+    --green-dim: rgba(0,255,140,0.55);
+    --green-glow: rgba(0,255,140,0.08);
+    --text: #e8edf5;
+    --text-muted: #7a8599;
+    --text-dim: #3d4a5c;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── Scanline overlay ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ─── Animated bg grid ─── */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,140,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,140,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bg-glow {
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,255,140,0.04) 0%, transparent 70%);
+    top: -200px; left: -200px;
+    pointer-events: none;
+    z-index: 0;
+    animation: glowDrift 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes glowDrift {
+    from { transform: translate(0,0); }
+    to { transform: translate(300px, 200px); }
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(8,10,14,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--green);
+    letter-spacing: 0.08em;
+  }
+
+  .nav-logo span { color: var(--text-muted); }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0; right: 0;
+    height: 1px;
+    background: var(--green);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--green); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  /* ─── MAIN LAYOUT ─── */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  section { padding: 5rem 0; }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 80px;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 30px; height: 1px;
+    background: var(--green);
+  }
+
+  .hero-name {
+    font-family: var(--sans);
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-name .last { color: var(--green); }
+
+  .hero-role {
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 2rem;
+    font-style: italic;
+  }
+
+  .hero-desc {
+    max-width: 520px;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+    border-left: 2px solid var(--green);
+    padding-left: 1.2rem;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.65rem 1.4rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: #080a0e;
+    font-weight: 700;
+    border: 1px solid var(--green);
+  }
+
+  .btn-primary:hover {
+    background: transparent;
+    color: var(--green);
+    box-shadow: 0 0 20px rgba(0,255,140,0.2);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--green);
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn-outline:hover {
+    background: var(--green-glow);
+    border-color: var(--green);
+    box-shadow: 0 0 15px rgba(0,255,140,0.15);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: var(--sans);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--green);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ─── SECTION HEADERS ─── */
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .sec-num {
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    font-weight: 700;
+  }
+
+  .sec-title {
+    font-family: var(--sans);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .sec-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ─── EXPERIENCE ─── */
+  .exp-list { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .exp-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.8rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .exp-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--green);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .exp-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 0 30px rgba(0,255,140,0.06);
+  }
+
+  .exp-card:hover::before { opacity: 1; }
+
+  .exp-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.3rem;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .exp-company {
+    font-family: var(--sans);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .exp-period {
+    font-size: 11px;
+    color: var(--green-dim);
+    letter-spacing: 0.1em;
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .exp-role {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 1.1rem;
+    letter-spacing: 0.06em;
+  }
+
+  .exp-bullets { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+
+  .exp-bullets li {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding-left: 1.2rem;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .exp-bullets li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--green);
+    font-size: 10px;
+    top: 3px;
+  }
+
+  /* ─── PROJECTS ─── */
+  .proj-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .proj-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.6rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .proj-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--green), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .proj-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 0 40px rgba(0,255,140,0.07);
+    transform: translateY(-2px);
+  }
+
+  .proj-card:hover::after { transform: scaleX(1); }
+
+  .proj-tag {
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .proj-tag::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+  }
+
+  .proj-name {
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .proj-bullets { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 1.2rem; flex: 1; }
+
+  .proj-bullets li {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding-left: 1rem;
+    position: relative;
+    line-height: 1.55;
+  }
+
+  .proj-bullets li::before {
+    content: '//';
+    position: absolute;
+    left: 0;
+    color: var(--text-dim);
+    font-size: 10px;
+    top: 3px;
+  }
+
+  .proj-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: auto;
+  }
+
+  .stack-tag {
+    font-size: 10px;
+    color: var(--text-dim);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.06em;
+    font-family: var(--mono);
+  }
+
+  /* ─── SKILLS ─── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .skill-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.4rem;
+    transition: border-color 0.2s;
+  }
+
+  .skill-card:hover { border-color: var(--border-strong); }
+
+  .skill-card-label {
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .skill-card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .skill-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .skill-pill {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 3px;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+
+  .skill-pill:hover {
+    color: var(--green);
+    border-color: var(--green-dim);
+    background: var(--green-glow);
+  }
+
+  /* ─── EDUCATION ─── */
+  .edu-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .edu-uni {
+    font-family: var(--sans);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .edu-degree {
+    font-size: 13px;
+    color: var(--green-dim);
+    margin-bottom: 12px;
+  }
+
+  .edu-detail {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  .edu-detail strong { color: var(--text); }
+
+  .edu-period-badge {
+    font-size: 11px;
+    color: var(--green);
+    border: 1px solid var(--border-strong);
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+    letter-spacing: 0.06em;
+  }
+
+  /* ─── CERTS ─── */
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.8rem;
+  }
+
+  .cert-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.2s;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .cert-item:hover { border-color: var(--border-strong); color: var(--text); }
+
+  .cert-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    flex-shrink: 0;
+  }
+
+  /* ─── CONTACT ─── */
+  #contact {
+    text-align: center;
+    padding: 6rem 0;
+  }
+
+  .contact-label {
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .contact-headline {
+    font-family: var(--sans);
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.8rem;
+  }
+
+  .contact-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: 400px;
+    margin: 0 auto 2.5rem;
+  }
+
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .cursor { animation: blink 1s step-end infinite; color: var(--green); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 680px) {
+    nav { padding: 1rem 1.2rem; }
+    .nav-links { gap: 1rem; }
+    main { padding: 0 1.2rem; }
+    .edu-card { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<nav>
+  <div class="nav-logo">MR<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#experience">Exp</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-eyebrow">PLC Engineer &amp; Controls Developer</div>
+    <h1 class="hero-name">
+      Mohith<br>Raj <span class="last">N<span class="cursor">_</span></span>
+    </h1>
+    <p class="hero-role">// Embedded Systems · Industrial Automation · Machine Vision</p>
+    <p class="hero-desc">
+      Building deterministic control systems and real-time automation logic that machines can depend on.
+      From register-level firmware to full FSM architecture — precision at every layer.
+    </p>
+    <div class="hero-cta">
+      <a href="#contact" class="btn btn-primary">Get in touch</a>
+      <a href="https://github.com/mohith11-raj" target="_blank" rel="noopener" class="btn btn-outline">GitHub ↗</a>
+      <a href="http://www.linkedin.com/in/mohithraj11" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn ↗</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">2+</div>
+        <div class="stat-label">Years exp</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Live projects</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">5+</div>
+        <div class="stat-label">Certifications</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">BE</div>
+        <div class="stat-label">ECE · VTU</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="fade-in">
+    <div class="sec-header">
+      <span class="sec-num">01.</span>
+      <h2 class="sec-title">Experience</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="exp-list">
+
+      <div class="exp-card">
+        <div class="exp-top">
+          <div class="exp-company">INDO MIM</div>
+          <div class="exp-period">May 2025 – Nov 2025</div>
+        </div>
+        <div class="exp-role">PLC Engineer · Bangalore, KA</div>
+        <ul class="exp-bullets">
+          <li>Developed and debugged custom PLC programs to control automated production machinery, with heavy focus on reducing signal propagation delay for instantaneous hardware response.</li>
+          <li>Set up and tested industrial high-speed cameras and machine vision systems, optimizing visual data capture pipelines to prevent data drops or frame lag at the edge.</li>
+          <li>Calibrated servo drives, stepper motors, thermocouples, and thermometers to ensure precise physical positioning and accurate thermal monitoring across the platform.</li>
+        </ul>
+      </div>
+
+      <div class="exp-card">
+        <div class="exp-top">
+          <div class="exp-company">LOGIC CONTROL</div>
+          <div class="exp-period">Aug 2024 – Feb 2025</div>
+        </div>
+        <div class="exp-role">Project and Controls Engineer · Bangalore, KA</div>
+        <ul class="exp-bullets">
+          <li>Designed core control logic and Finite State Machines (FSM) from scratch to automate factory machinery, ensuring fast and error-free sequential operations.</li>
+          <li>Handled hardware-to-software mapping — register-level data, communication protocols — ensuring microcontrollers, sensors, and actuators communicated reliably.</li>
+          <li>Ran hands-on hardware validation and sensor testing, analyzing digital and analog signals to eliminate noise and ensure accurate data feedback across the system.</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="fade-in">
+    <div class="sec-header">
+      <span class="sec-num">02.</span>
+      <h2 class="sec-title">Projects</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="proj-grid">
+
+      <div class="proj-card">
+        <div class="proj-tag">Motion Control</div>
+        <div class="proj-name">Real-Time PLC Logic & Multi-Axis Motion Control</div>
+        <ul class="proj-bullets">
+          <li>Engineered high-volume custom PLC logic for complex automated production machinery with minimal signal propagation delay.</li>
+          <li>Configured and tuned multi-axis motion control systems including servo and stepper drives, ensuring precise positioning and mechanical synchronization.</li>
+        </ul>
+        <div class="proj-stack">
+          <span class="stack-tag">PLC</span>
+          <span class="stack-tag">Servo Drive</span>
+          <span class="stack-tag">Stepper</span>
+          <span class="stack-tag">Motion Control</span>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-tag">Industrial Automation</div>
+        <div class="proj-name">PP Coating Plant Automation · Netrack Enclosures</div>
+        <ul class="proj-bullets">
+          <li>Developed deterministic control logic on Delta PLC platforms, replacing manual overrides with precise automated state-machine execution.</li>
+          <li>Calibrated control loops against precise physical variables with quality teams, reducing hardware-level rejection rates significantly.</li>
+        </ul>
+        <div class="proj-stack">
+          <span class="stack-tag">Delta PLC</span>
+          <span class="stack-tag">FSM</span>
+          <span class="stack-tag">Control Loops</span>
+          <span class="stack-tag">Calibration</span>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-tag">Embedded Firmware</div>
+        <div class="proj-name">Microwave Oven Controller · EMERTXE Technologies</div>
+        <ul class="proj-bullets">
+          <li>Developed low-level firmware in Embedded C to simulate a multi-mode microwave controller with seamless transitions between Micro, Grill, and Convection modes.</li>
+          <li>Configured register-level peripheral interfacing for Character LCDs and PWM to output system status and manage power levels accurately.</li>
+        </ul>
+        <div class="proj-stack">
+          <span class="stack-tag">Embedded C</span>
+          <span class="stack-tag">PWM</span>
+          <span class="stack-tag">CLCD</span>
+          <span class="stack-tag">Register-level</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" class="fade-in">
+    <div class="sec-header">
+      <span class="sec-num">03.</span>
+      <h2 class="sec-title">Skills</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-card-label">Languages</div>
+        <div class="skill-pills">
+          <span class="skill-pill">Verilog</span>
+          <span class="skill-pill">VHDL</span>
+          <span class="skill-pill">Embedded C</span>
+          <span class="skill-pill">Python</span>
+          <span class="skill-pill">SQL</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-label">Automation & Hardware</div>
+        <div class="skill-pills">
+          <span class="skill-pill">Delta PLC</span>
+          <span class="skill-pill">Siemens PLC</span>
+          <span class="skill-pill">HMI</span>
+          <span class="skill-pill">Microcontrollers</span>
+          <span class="skill-pill">Peripheral Mapping</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-label">Core Engineering</div>
+        <div class="skill-pills">
+          <span class="skill-pill">FSM Design</span>
+          <span class="skill-pill">Machine Vision</span>
+          <span class="skill-pill">Signal Testing</span>
+          <span class="skill-pill">Circuit Calibration</span>
+          <span class="skill-pill">Register Interfacing</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-label">Tools & Frameworks</div>
+        <div class="skill-pills">
+          <span class="skill-pill">Git / GitHub</span>
+          <span class="skill-pill">Figma</span>
+          <span class="skill-pill">Jira</span>
+          <span class="skill-pill">Excel</span>
+          <span class="skill-pill">Kanban</span>
+          <span class="skill-pill">MATLAB</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education" class="fade-in">
+    <div class="sec-header">
+      <span class="sec-num">04.</span>
+      <h2 class="sec-title">Education</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="edu-card">
+      <div>
+        <div class="edu-uni">Visvesvaraya Technological University</div>
+        <div class="edu-degree">Bachelor of Engineering — Electronics & Communication</div>
+        <div class="edu-detail">
+          <strong>Coursework:</strong> CMOS VLSI Design, Verilog/VHDL, Digital Electronics, Analog Electronics, Signals &amp; Systems<br>
+          <strong>Research:</strong> Real-time rail crack and obstacle detection (IEEE paper)
+        </div>
+      </div>
+      <div>
+        <div class="edu-period-badge">Mar 2020 – May 2024</div>
+      </div>
+    </div>
+
+    <div style="margin-top: 2rem;">
+      <div class="sec-header" style="margin-bottom: 1.2rem;">
+        <span style="font-size:11px; color: var(--text-dim); letter-spacing:.12em; text-transform:uppercase;">Certifications</span>
+        <div class="sec-line"></div>
+      </div>
+      <div class="cert-grid">
+        <div class="cert-item"><div class="cert-dot"></div>Advanced Excel · Codebasics</div>
+        <div class="cert-item"><div class="cert-dot"></div>Embedded Systems · Emertxe</div>
+        <div class="cert-item"><div class="cert-dot"></div>SQL · Codebasics</div>
+        <div class="cert-item"><div class="cert-dot"></div>MATLAB Onramp · Mathworks</div>
+        <div class="cert-item"><div class="cert-dot"></div>Controls Engineer · Logic Control</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="fade-in">
+    <div class="contact-label">// available for opportunities</div>
+    <h2 class="contact-headline">Let's build something<br><span style="color: var(--green);">precise.</span></h2>
+    <p class="contact-sub">Open to full-time roles in embedded systems, industrial automation, and controls engineering.</p>
+    <div class="contact-links">
+      <a href="mailto:mohith.raj11@outlook.com" class="btn btn-primary">mohith.raj11@outlook.com</a>
+      <a href="tel:9986798795" class="btn btn-outline">+91 9986798795</a>
+      <a href="https://github.com/mohith11-raj" target="_blank" rel="noopener" class="btn btn-outline">GitHub ↗</a>
+      <a href="http://www.linkedin.com/in/mohithraj11" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn ↗</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  &lt;/&gt; crafted by Mohith Raj N · Bangalore, KA
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
